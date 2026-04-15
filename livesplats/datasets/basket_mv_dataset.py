@@ -7,7 +7,8 @@ import json
 from tqdm import trange
 from torchvision import transforms
 from scene_hs.colmap_loader import qvec2rotmat, \
-    read_extrinsics_binary, read_intrinsics_binary
+    read_extrinsics_binary, read_intrinsics_binary, \
+    read_extrinsics_text, read_intrinsics_text
 from scene_hs.dataset_readers import getNerfppNorm
 from utils.graphics_utils import getWorld2View2
 
@@ -92,8 +93,20 @@ class BasketMVCamDataset():
         data = []
         cameras_extrinsic_file = osp.join(self.data_path, 'cameras', 'images.bin')
         cameras_intrinsic_file = osp.join(self.data_path, 'cameras', 'cameras.bin')
-        cam_extrinsics = read_extrinsics_binary(cameras_extrinsic_file)
-        cam_intrinsics = read_intrinsics_binary(cameras_intrinsic_file)
+
+        if not osp.exists(cameras_extrinsic_file) or not osp.exists(cameras_intrinsic_file):
+            cameras_extrinsic_file = osp.join(self.data_path, 'cameras', 'images.txt')
+            cameras_intrinsic_file = osp.join(self.data_path, 'cameras', 'cameras.txt')
+
+        if osp.exists(cameras_extrinsic_file):
+            cam_extrinsics = read_extrinsics_binary(cameras_extrinsic_file)
+        else:
+            cam_extrinsics = read_extrinsics_text(cameras_extrinsic_file)
+
+        if osp.exists(cameras_intrinsic_file):
+            cam_intrinsics = read_intrinsics_binary(cameras_intrinsic_file)
+        else:
+            cam_intrinsics = read_intrinsics_text(cameras_intrinsic_file)
         
         depth_params_file = osp.join(self.data_path, "cameras", "depth_params.json")
         if osp.exists(depth_params_file):
